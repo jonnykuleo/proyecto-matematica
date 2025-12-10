@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Master</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="glass-card header-card">
+            <h1><i class="fa-solid fa-shield-halved"></i> Analizador de Seguridad Pro</h1>
+            <p class="subtitle">Evalúa y fortalece tus contraseñas al instante.</p>
+
+            <form method="POST" class="search-box">
+                <div class="input-wrapper">
+                    <input type="password" id="passwordInput" name="password" placeholder="Ingresa una contraseña..." 
+                           value="{{ password }}" autocomplete="off" required>
+                    <i class="fa-solid fa-eye" id="togglePassword"></i>
+                </div>
+
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i> Analizar</button>
+            </form>
+
+            {% if error %}
+            <div style="color: #ff3838; margin-top: 10px;">{{ error }}</div>
+            {% endif %}
+        </div>
+
+        {% if resultado %}
+        <div class="glass-card result-card fadeIn">
+            
+            <div class="score-header">
+                <div class="score-circle {{ resultado.clase_color }}">
+                    <span>{{ resultado.score }}</span>
+                </div>
+                <div class="score-text">
+                    <h2>Nivel: <span class="text-{{ resultado.clase_color }}">{{ resultado.nivel }}</span></h2>
+                    <p>Puntaje de seguridad global</p>
+                </div>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar bg-{{ resultado.clase_color }}" style="width: {{ resultado.score }}%;"></div>
+            </div>
+
+            <div class="hacking-time-box">
+                <i class="fa-solid fa-stopwatch"></i> Tiempo estimado de hackeo por fuerza bruta:
+                <br>
+                <span class="time-value">{{ resultado.tiempo }}</span>
+            </div>
+
+            {% if resultado.tips %}
+            <div class="tips-container">
+                <h3><i class="fa-regular fa-lightbulb"></i> Recomendaciones:</h3>
+                <ul>
+                    {% for tip in resultado.tips %}
+                        <li>{{ tip }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% else %}
+                <div class="perfect-score">
+                    <h3><i class="fa-solid fa-medal"></i> ¡Excelente Trabajo!</h3>
+                    <p>Tu contraseña es prácticamente indescifrable.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if avanzadas %}
+        <div class="glass-card advanced-card fadeIn delay-1">
+            <h3><i class="fa-solid fa-rocket"></i> Opciones Mejoradas</h3>
+            <p style="color: #aaa; margin-bottom: 15px;">Haz clic en el icono para copiar:</p>
+            
+            <div class="advanced-grid">
+                {% for titulo, ejemplo in avanzadas.items() %}
+                <div class="option-box">
+                    <span class="option-title">{{ titulo }}</span>
+                    <div class="code-display">
+                        <code>{{ ejemplo }}</code>
+                        <i class="fa-regular fa-copy copy-icon" title="Copiar al portapapeles"></i>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% endif %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. LÓGICA DEL OJO (VER/OCULTAR)
+            const togglePassword = document.querySelector('#togglePassword');
+            const passwordInput = document.querySelector('#passwordInput');
+
+            togglePassword.addEventListener('click', function () {
+                // Alternar el tipo de input
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                // Alternar el icono (ojo vs ojo tachado)
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+
+
+            // 2. LÓGICA DE COPIAR (Ya la tenías)
+            const botonesCopiar = document.querySelectorAll('.copy-icon');
+            botonesCopiar.forEach(boton => {
+                boton.addEventListener('click', async () => {
+                    const textoPassword = boton.previousElementSibling.innerText;
+                    try {
+                        await navigator.clipboard.writeText(textoPassword);
+                        const claseOriginal = boton.className; 
+                        boton.className = "fa-solid fa-check";
+                        boton.style.color = "#00ff84";
+                        setTimeout(() => {
+                            boton.className = "fa-regular fa-copy copy-icon";
+                            boton.style.color = ""; 
+                        }, 2000);
+                    } catch (err) {
+                        console.error('Error:', err);
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
